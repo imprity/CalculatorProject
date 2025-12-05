@@ -49,6 +49,7 @@ public class CalculatorStep1 {
                 new BigInteger(line);
             } catch (NumberFormatException e) {
                 System.out.printf("%s는 숫자가 아닙니다. 다시 입력해주세요.\n", line);
+                System.out.print(question);
                 continue;
             }
 
@@ -56,12 +57,14 @@ public class CalculatorStep1 {
                 input = Long.parseLong(line);
             } catch (NumberFormatException e) {
                 System.out.printf("%s는 너무 큰 숫자 입니다. 다시 입력해주세요.\n", line);
+                System.out.print(question);
                 continue;
             }
 
             // 양의 정수인지 확인
             if (acceptOnlyPositive && input < 0) {
                 System.out.printf("%s는 음수 입니다. 다시 입력해주세요.\n", line);
+                System.out.print(question);
                 continue;
             }
 
