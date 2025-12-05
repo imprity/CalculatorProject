@@ -3,6 +3,9 @@ import java.math.BigInteger;
 
 public class CalculatorStep1 {
     public static void main(String[] args) {
+        // ======================
+        // 숫자 2개 입력 받기
+        // ======================
         long a = 0;
         long b = 0;
 
@@ -11,6 +14,17 @@ public class CalculatorStep1 {
 
         b = getLongFromUser("두 번째 양의 정수를 입력하세요: ", true);
         System.out.printf("두번째 양의 정수는 %d입니다.\n", b);
+
+        // ==============================
+        // 사칙연산 기호 입력 받기
+        // ==============================
+        System.out.print("사칙연산 기호를 입력하세요: ");
+        char opCode = 0;
+
+        Scanner scanner = new Scanner(System.in);
+
+        opCode = scanner.nextLine().charAt(0);
+        System.out.printf("기호 %s를 입력하셨습니다.", opCode);
     }
 
     public static long getLongFromUser(
