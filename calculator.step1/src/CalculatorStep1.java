@@ -24,7 +24,39 @@ public class CalculatorStep1 {
         Scanner scanner = new Scanner(System.in);
 
         opCode = scanner.nextLine().charAt(0);
-        System.out.printf("기호 %s를 입력하셨습니다.", opCode);
+        System.out.printf("기호 %s를 입력하셨습니다.\n", opCode);
+
+        // ==============================
+        // 실제 계산 수행
+        // ==============================
+        long result = 0;
+
+        // TODO: 오버플로우도 해결해야 하나?
+
+        switch (opCode) {
+            case '+':
+                result = a + b;
+                break;
+            case '-':
+                result = a - b;
+                break;
+            case '*':
+                result = a * b;
+                break;
+            case '/':
+                if (b == 0) {
+                    System.out.println("나눗셈 연산에서 분모(두번째 정수)에 0이 입력될 수 없습니다.");
+                    return;
+                }
+
+                result = a / b;
+                break;
+            default:
+                System.out.printf("알수 없는 사칙 연산 문 %c\n", opCode);
+                return;
+        }
+
+        System.out.println("결과: " + result);
     }
 
     public static long getLongFromUser(
