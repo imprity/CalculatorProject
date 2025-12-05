@@ -23,7 +23,16 @@ public class CalculatorStep1 {
 
         Scanner scanner = new Scanner(System.in);
 
-        opCode = scanner.nextLine().charAt(0);
+        // 아래 try catch는 ctr-c를 눌러 SIGINT를 보냈을 경우를
+        // 처리하기 위해 있습니다.
+        // 
+        // 많이 더러워보이긴 하지만 딴 방법이 생각이 안나네요.
+        try {
+            opCode = scanner.nextLine().charAt(0);
+        } catch (Exception e) {
+            // 딱히 핸들링 할 방법이 없음으로 걍 종료
+            System.exit(0);
+        }
         System.out.printf("기호 %s를 입력하셨습니다.\n", opCode);
 
         // ==============================
