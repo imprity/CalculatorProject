@@ -6,15 +6,16 @@ public class CalculatorStep1 {
         long a = 0;
         long b = 0;
 
-        a = getLongFromUser("첫 번째 양의 정수를 입력하세요: ");
+        a = getLongFromUser("첫 번째 양의 정수를 입력하세요: ", true);
         System.out.printf("첫번째 양의 정수는 %d입니다.\n", a);
 
-        b = getLongFromUser("두 번째 양의 정수를 입력하세요: ");
+        b = getLongFromUser("두 번째 양의 정수를 입력하세요: ", true);
         System.out.printf("두번째 양의 정수는 %d입니다.\n", b);
     }
 
     public static long getLongFromUser(
-        String question
+        String question,
+        boolean acceptOnlyPositive
     ) {
         System.out.print(question);
 
@@ -59,7 +60,7 @@ public class CalculatorStep1 {
             }
 
             // 양의 정수인지 확인
-            if (input < 0) {
+            if (acceptOnlyPositive && input < 0) {
                 System.out.printf("%s는 음수 입니다. 다시 입력해주세요.\n", line);
                 continue;
             }
