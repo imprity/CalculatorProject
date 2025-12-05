@@ -35,6 +35,8 @@ public class CalculatorStep1 {
                 System.exit(0);
             }
 
+            line = line.trim();
+
             boolean didParse = true;
 
             try {
