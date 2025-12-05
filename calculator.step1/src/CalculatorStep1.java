@@ -1,4 +1,5 @@
 import java.util.Scanner;
+import java.math.BigInteger;
 
 public class CalculatorStep1 {
     public static void main(String[] args) {
@@ -37,24 +38,33 @@ public class CalculatorStep1 {
 
             line = line.trim();
 
-            boolean didParse = true;
+            // Long은 
+            // -9,223,372,036,854,775,808 부터 
+            // 9,223,372,036,854,775,807 까지 밖에 저장을 못함으로
+            // BigInteger객체 생성을 시도함으로써 user가 숫자를 입력했는지 확인
+            //
+            // TODO: BigInteger지원
+            try {
+                new BigInteger(line);
+            } catch (NumberFormatException e) {
+                System.out.printf("%s는 숫자가 아닙니다. 다시 입력해주세요.\n", line);
+                continue;
+            }
 
             try {
                 input = Long.parseLong(line);
             } catch (NumberFormatException e) {
-                System.out.printf("%s는 숫자가 아닙니다. 다시 입력해주세요.\n", line);
-                didParse = false;
+                System.out.printf("%s는 너무 큰 숫자 입니다. 다시 입력해주세요.\n", line);
+                continue;
             }
 
             // 양의 정수인지 확인
             if (input < 0) {
                 System.out.printf("%s는 음수 입니다. 다시 입력해주세요.\n", line);
-                didParse = false;
+                continue;
             }
 
-            if (didParse) {
-                break;
-            }
+            break;
         }
 
         return input;
