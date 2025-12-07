@@ -3,67 +3,66 @@ import java.math.BigInteger;
 
 public class CalculatorStep1 {
     public static void main(String[] args) {
-        // ======================
-        // 숫자 2개 입력 받기
-        // ======================
-        long a = 0;
-        long b = 0;
+        char[] validOpCodes = new char[]{'+', '-', '*', '/'};
 
-        a = getLongFromUser("첫 번째 양의 정수를 입력하세요: ", true);
-        System.out.printf("첫번째 양의 정수는 %d입니다.\n", a);
+        while (true) {
+            long a = 0;
+            long b = 0;
 
-        b = getLongFromUser("두 번째 양의 정수를 입력하세요: ", true);
-        System.out.printf("두번째 양의 정수는 %d입니다.\n", b);
+            a = getLongFromUser("첫 번째 양의 정수를 입력하세요: ", true);
+            System.out.printf("첫번째 양의 정수는 %d입니다.\n", a);
 
-        // ==============================
-        // 사칙연산 기호 입력 받기
-        // ==============================
-        System.out.print("사칙연산 기호를 입력하세요: ");
-        char opCode = 0;
+            b = getLongFromUser("두 번째 양의 정수를 입력하세요: ", true);
+            System.out.printf("두번째 양의 정수는 %d입니다.\n", b);
 
-        {
-            String line = getLineFromUser();
-            if (!line.isEmpty()) {
-                opCode = line.charAt(0);
-            } else {
-                System.out.print("기호 를 입력 안하셨습니다.\n");
-                return;
+            // ==============================
+            // 사칙연산 기호 입력 받기
+            // ==============================
+            char opCode = 0;
+
+            opCode = getOpCodeFromUser(
+                validOpCodes,
+                "사칙 연산 기호를 입력해세요: "
+            );
+
+            // ==============================
+            // 실제 계산 수행
+            // ==============================
+            long result = 0;
+            boolean calculationFailed = false;
+
+            // TODO: 오버플로우도 해결해야 하나?
+
+            switch (opCode) {
+                case '+':
+                    result = a + b;
+                    break;
+                case '-':
+                    result = a - b;
+                    break;
+                case '*':
+                    result = a * b;
+                    break;
+                case '/':
+                    if (b == 0) {
+                        System.out.println("나눗셈 연산에서 분모(두번째 정수)에 0이 입력될 수 없습니다.");
+                        calculationFailed = true;
+                    }else {
+                        result = a / b;
+                    }
+                    break;
+                default:
+                    // getOpCodeFromUser는 알수 없는 사칙 연산 기호를 유저가 입력했을 경우 다시 물어보지만 혹시 모르니까.
+                    System.out.printf("알수 없는 사칙연산 기호 \"%c\".\n", opCode);
+                    calculationFailed = true;
+                    break;
             }
+
+            if (!calculationFailed) {
+                System.out.println("결과: " + result);
+            }
+            System.out.println("더 계산하시겠습니까? (exit 입력 시 종료)");
         }
-
-        System.out.printf("기호 %s를 입력하셨습니다.\n", opCode);
-
-        // ==============================
-        // 실제 계산 수행
-        // ==============================
-        long result = 0;
-
-        // TODO: 오버플로우도 해결해야 하나?
-
-        switch (opCode) {
-            case '+':
-                result = a + b;
-                break;
-            case '-':
-                result = a - b;
-                break;
-            case '*':
-                result = a * b;
-                break;
-            case '/':
-                if (b == 0) {
-                    System.out.println("나눗셈 연산에서 분모(두번째 정수)에 0이 입력될 수 없습니다.");
-                    return;
-                }
-
-                result = a / b;
-                break;
-            default:
-                System.out.printf("알수 없는 사칙 연산 문 %c\n", opCode);
-                return;
-        }
-
-        System.out.println("결과: " + result);
     }
 
 
@@ -77,7 +76,7 @@ public class CalculatorStep1 {
     // 하지만 후자의 경우 scanner의 버퍼에 '안녕\r'이 들어있을경우, '잠깐! \n이 추가 되면 matching이 달라질 수도 있어! 입력 더줘!' 하고 잘 기다려 줍니다.
     private static final String SCANNER_PATTERN = "[^\n\r\u2028\u2029\u0085]*(?:\r\n|[\n\r\u2028\u2029\u0085])";
     static Scanner scanner = new Scanner(System.in);
-        
+
     public static String getLineFromUser() {
         String line;
 
@@ -88,6 +87,10 @@ public class CalculatorStep1 {
         }
 
         line = line.trim();
+
+        if (line.equals("exit")) {
+            System.exit(0); // 유저가 인풋을 누르는 것을 종료하였습니다.
+        }
 
         return line;
     }
@@ -147,5 +150,45 @@ public class CalculatorStep1 {
         }
 
         return input;
+    }
+
+    public static char getOpCodeFromUser(
+        char[] validOpCodes,
+        String question
+    ) {
+        System.out.print(question);
+
+        char opCode = 0;
+
+        while (true) {
+            String line = getLineFromUser();
+
+            if (line.isEmpty()) {
+                System.out.print("기호 를 입력 안하셨습니다. 다시 입력해주세요\n");
+                System.out.print(question);
+                continue;
+            }
+
+            opCode = line.charAt(0);
+
+            boolean isValidOpCode = false;
+
+            for (final char c : validOpCodes) {
+                if (c == opCode) {
+                    isValidOpCode = true;
+                    break;
+                }
+            }
+
+            if (!isValidOpCode) {
+                System.out.printf("알수 없는 사칙연산 기호 \"%c\". 다시 입력해주세요.\n", opCode);
+                System.out.print(question);
+                continue;
+            }
+
+            break;
+        }
+        
+        return opCode;
     }
 }
