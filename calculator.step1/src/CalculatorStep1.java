@@ -31,17 +31,30 @@ public class CalculatorStep1 {
             long result = 0;
             boolean calculationFailed = false;
 
-            // TODO: 오버플로우도 해결해야 하나?
-
             switch (opCode) {
                 case '+':
-                    result = a + b;
+                    try {
+                        result = Math.addExact(a, b);
+                    } catch (ArithmeticException e) {
+                        System.out.printf("덧셈중 오버플로우 발생, 오버플로우 값: %d.\n", a+b);
+                        calculationFailed = true;
+                    }
                     break;
                 case '-':
-                    result = a - b;
+                    try {
+                        result = Math.subtractExact(a, b);
+                    } catch (ArithmeticException e) {
+                        System.out.printf("뺄셈중 오버플로우 발생, 오버플로우 값: %d.\n", a-b);
+                        calculationFailed = true;
+                    }
                     break;
                 case '*':
-                    result = a * b;
+                    try {
+                        result = Math.multiplyExact(a, b);
+                    } catch (ArithmeticException e) {
+                        System.out.printf("곱셈중 오버플로우 발생, 오버플로우 값: %d.\n", a*b);
+                        calculationFailed = true;
+                    }
                     break;
                 case '/':
                     if (b == 0) {
