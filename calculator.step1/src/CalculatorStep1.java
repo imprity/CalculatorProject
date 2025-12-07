@@ -21,18 +21,16 @@ public class CalculatorStep1 {
         System.out.print("사칙연산 기호를 입력하세요: ");
         char opCode = 0;
 
-        Scanner scanner = new Scanner(System.in);
-
-        // 아래 try catch는 ctr-c를 눌러 SIGINT를 보냈을 경우를
-        // 처리하기 위해 있습니다.
-        // 
-        // 많이 더러워보이긴 하지만 딴 방법이 생각이 안나네요.
-        try {
-            opCode = scanner.nextLine().charAt(0);
-        } catch (Exception e) {
-            // 딱히 핸들링 할 방법이 없음으로 걍 종료
-            System.exit(0);
+        {
+            String line = getLineFromUser();
+            if (!line.isEmpty()) {
+                opCode = line.charAt(0);
+            } else {
+                System.out.print("기호 를 입력 안하셨습니다.\n");
+                return;
+            }
         }
+
         System.out.printf("기호 %s를 입력하셨습니다.\n", opCode);
 
         // ==============================
@@ -68,36 +66,55 @@ public class CalculatorStep1 {
         System.out.println("결과: " + result);
     }
 
+
+    // \n\r\u2028\u2029\u0085            - 줄바꿈 문자들 (java.util.Scanner LINE_SEPARATOR_PATTERN 에서 복붙)
+    // [^\n\r\u2028\u2029\u0085]*        - 줄바꿈 문자가 아닌 것의 연속 
+    // (?:\r\n|[\n\r\u2028\u2029\u0085]) - \r\n 이나 혹은 하나의 줄바꿈 문자
+    //
+    // 마지막이 [\n\r\u2028\u2029\u0085]+ 가 아닌 (?:\r\n|[\n\r\u2028\u2029\u0085])인 이유는
+    //
+    // 예를 들어 scanner의 버퍼에 '안녕\r'이 들어있을경우 전자의 경우, scanner가 '이정도면 됬지뭐' 하고 일찍 matching을 해버립니다.
+    // 하지만 후자의 경우 scanner의 버퍼에 '안녕\r'이 들어있을경우, '잠깐! \n이 추가 되면 matching이 달라질 수도 있어! 입력 더줘!' 하고 잘 기다려 줍니다.
+    private static final String SCANNER_PATTERN = "[^\n\r\u2028\u2029\u0085]*(?:\r\n|[\n\r\u2028\u2029\u0085])";
+    static Scanner scanner = new Scanner(System.in);
+        
+    public static String getLineFromUser() {
+        String line;
+
+        line = scanner.findWithinHorizon(SCANNER_PATTERN, 0);
+
+        if (line ==  null) {
+            System.exit(0); // 유저가 인풋을 누르는 것을 종료하였습니다.
+        }
+
+        line = line.trim();
+
+        return line;
+    }
+
     public static long getLongFromUser(
         String question,
         boolean acceptOnlyPositive
     ) {
         System.out.print(question);
 
-        Scanner scanner = new Scanner(System.in);
-
+        //noinspection UnusedAssignment
         long input = 0;
 
         while (true) {
-            String line = "";
+            String line;
 
-            // 아래 try catch는 ctr-c를 눌러 SIGINT를 보냈을 경우를
-            // 처리하기 위해 있습니다.
-            // 
-            // 많이 더러워보이긴 하지만 딴 방법이 생각이 안나네요.
-            try {
-                line = scanner.nextLine();
-            } catch (Exception e) {
-                // 딱히 핸들링 할 방법이 없음으로 걍 종료
-                System.exit(0);
-            }
+            line = getLineFromUser();
 
             line = line.trim();
 
-            // Long은 
-            // -9,223,372,036,854,775,808 부터 
-            // 9,223,372,036,854,775,807 까지 밖에 저장을 못함으로
-            // BigInteger객체 생성을 시도함으로써 user가 숫자를 입력했는지 확인
+            if (line.isEmpty()) {
+                System.out.print("아무 입력도 하지 않으셨습니다. 다시 입력해주세요.\n");
+                System.out.print(question);
+                continue;
+            }
+
+            // BigInteger객체 생성을 시도함으로써 user가 정수를 입력했는지 확인
             //
             // TODO: BigInteger지원
             try {
@@ -108,6 +125,9 @@ public class CalculatorStep1 {
                 continue;
             }
 
+            // Long은 
+            // -9,223,372,036,854,775,808 부터 
+            // 9,223,372,036,854,775,807 까지 밖에 저장을 못함으로 체크
             try {
                 input = Long.parseLong(line);
             } catch (NumberFormatException e) {
