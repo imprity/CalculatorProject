@@ -9,16 +9,40 @@ public class Calculator {
     }
 
     public static class CalculationResult {
-        public long a;
-        public long b;
+        private long a;
+        private long b;
 
-        public char opCode;
+        private char opCode;
 
-        public long result;
+        private long result;
 
-        public ErrorType errorType;
+        private ErrorType errorType;
 
-        public String errorMsg;
+        private String errorMsg;
+
+        public long getA() {
+            return a;
+        }
+
+        public long getB() {
+            return b;
+        }
+
+        public char getOpCode() {
+            return opCode;
+        }
+
+        public long getResult() {
+            return result;
+        }
+
+        public ErrorType getErrorType() {
+            return errorType;
+        }
+
+        public String getErrorMsg() {
+            return errorMsg;
+        }
     }
 
     public static final char OP_NONE = '\0';

@@ -34,10 +34,10 @@ public class CalculatorStep2 {
 
             Calculator.CalculationResult result = calculator.calculate(a, b, opCode, true);
 
-            if (result.errorType == Calculator.ErrorType.NONE) {
-                System.out.println("결과: " + result.result);
+            if (result.getErrorType() == Calculator.ErrorType.NONE) {
+                System.out.println("결과: " + result.getResult());
             } else {
-                System.out.println(result.errorMsg);
+                System.out.println(result.getErrorMsg());
             }
             System.out.println("더 계산하시겠습니까? (exit 입력 시 종료)");
         }
