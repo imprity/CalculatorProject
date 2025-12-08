@@ -29,6 +29,18 @@ public class CalculatorStep2 {
             }
         });
 
+        inputManager.addCommand(new InputManager.CommandCallback() {
+            public String getName() {
+                return "help";
+            }
+
+            public void onTrigger() {
+                System.out.println("help : 도움말 출력");
+                System.out.println("list : 계산 기록 출력");
+                System.out.println("exit : 프로그램 종료");
+            }
+        });
+
         //noinspection InfiniteLoopStatement
         while (true) {
             long a;
@@ -58,7 +70,7 @@ public class CalculatorStep2 {
             } else {
                 System.out.println(result.getErrorMsg());
             }
-            System.out.println("더 계산하시겠습니까? (exit 입력 시 종료)");
+            System.out.println("더 계산하시겠습니까? (exit 종료) (help 도움말)");
         }
     }
 }
