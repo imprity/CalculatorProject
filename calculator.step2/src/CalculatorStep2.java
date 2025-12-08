@@ -7,8 +7,25 @@ public class CalculatorStep2 {
             public String getName() {
                 return "exit";
             }
+
             public void onTrigger() {
                 System.exit(0);
+            }
+        });
+
+        inputManager.addCommand(new InputManager.CommandCallback() {
+            public String getName() {
+                return "list";
+            }
+
+            public void onTrigger() {
+                if (calculator.getResultCount() <= 0) {
+                    System.out.println("계산한 기록이 없습니다");
+                } else {
+                    for (int i = 0; i < calculator.getResultCount(); i++) {
+                        System.out.printf("(%d) %s\n", i, calculator.getResultAt(i));
+                    }
+                }
             }
         });
 
@@ -32,7 +49,9 @@ public class CalculatorStep2 {
                 "사칙 연산 기호를 입력해세요: "
             );
 
-            Calculator.CalculationResult result = calculator.calculate(a, b, opCode, true);
+            Calculator.CalculationResult result = calculator.calculate(a, b, opCode);
+
+            calculator.pushResult(result);
 
             if (result.getErrorType() == Calculator.ErrorType.NONE) {
                 System.out.println("결과: " + result.getResult());

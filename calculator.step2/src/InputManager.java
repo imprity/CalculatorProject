@@ -5,6 +5,7 @@ import java.util.Scanner;
 class InputManager {
     public interface CommandCallback {
         String getName();
+
         void onTrigger();
     }
 
@@ -25,20 +26,34 @@ class InputManager {
     private static final String SCANNER_PATTERN = "[^\n\r\u2028\u2029\u0085]*(?:\r\n|[\n\r\u2028\u2029\u0085])";
     final Scanner scanner = new Scanner(System.in);
 
-    public String getLineFromUser() {
+    public String getLineFromUser(String question) {
+        System.out.print(question);
+
         String line;
 
-        line = scanner.findWithinHorizon(SCANNER_PATTERN, 0);
+        while (true) {
+            line = scanner.findWithinHorizon(SCANNER_PATTERN, 0);
 
-        if (line == null) {
-            System.exit(0); // 유저가 인풋을 누르는 것을 종료하였습니다.
-        }
+            if (line == null) {
+                System.exit(0); // 유저가 인풋을 누르는 것을 종료하였습니다.
+            }
 
-        line = line.trim();
+            line = line.trim();
 
-        for (final CommandCallback cb : callbacks) {
-            if (cb.getName().equals(line)) {
-                cb.onTrigger();
+            boolean triggeredCommand = false;
+
+            for (final CommandCallback cb : callbacks) {
+                if (cb.getName().equals(line)) {
+                    cb.onTrigger();
+                    triggeredCommand = true;
+                    break;
+                }
+            }
+
+            if (!triggeredCommand) {
+                break;
+            } else {
+                System.out.print(question);
             }
         }
 
@@ -49,20 +64,17 @@ class InputManager {
         String question,
         boolean acceptOnlyPositive
     ) {
-        System.out.print(question);
-
         long input;
 
         while (true) {
             String line;
 
-            line = getLineFromUser();
+            line = getLineFromUser(question);
 
             line = line.trim();
 
             if (line.isEmpty()) {
                 System.out.print("아무 입력도 하지 않으셨습니다. 다시 입력해주세요.\n");
-                System.out.print(question);
                 continue;
             }
 
@@ -73,7 +85,6 @@ class InputManager {
                 new BigInteger(line);
             } catch (NumberFormatException e) {
                 System.out.printf("%s는 숫자가 아닙니다. 다시 입력해주세요.\n", line);
-                System.out.print(question);
                 continue;
             }
 
@@ -84,14 +95,12 @@ class InputManager {
                 input = Long.parseLong(line);
             } catch (NumberFormatException e) {
                 System.out.printf("%s는 너무 큰 숫자 입니다. 다시 입력해주세요.\n", line);
-                System.out.print(question);
                 continue;
             }
 
             // 양의 정수인지 확인
             if (acceptOnlyPositive && input < 0) {
                 System.out.printf("%s는 음수 입니다. 다시 입력해주세요.\n", line);
-                System.out.print(question);
                 continue;
             }
 
@@ -104,17 +113,14 @@ class InputManager {
     public char getOpCodeFromUser(
         String question
     ) {
-        System.out.print(question);
-
         //noinspection UnusedAssignment
         char opCode = 0;
 
         while (true) {
-            String line = getLineFromUser();
+            String line = getLineFromUser(question);
 
             if (line.isEmpty()) {
                 System.out.print("기호 를 입력 안하셨습니다. 다시 입력해주세요\n");
-                System.out.print(question);
                 continue;
             }
 
@@ -122,7 +128,6 @@ class InputManager {
 
             if (!Calculator.isOpSupported(opCode)) {
                 System.out.printf("알수 없는 사칙연산 기호 \"%c\". 다시 입력해주세요.\n", opCode);
-                System.out.print(question);
                 continue;
             }
 

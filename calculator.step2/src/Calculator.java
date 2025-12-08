@@ -43,6 +43,20 @@ public class Calculator {
         public String getErrorMsg() {
             return errorMsg;
         }
+
+        @Override
+        public String toString() {
+            String errorName = "";
+
+            if (errorType != ErrorType.NONE) {
+                errorName = " " + errorType.name();
+            }
+
+            return String.format(
+                "%d %c %d = %d%s",
+                a, opCode, b, result, errorName
+            );
+        }
     }
 
     public static final char OP_NONE = '\0';
@@ -78,12 +92,27 @@ public class Calculator {
         return false;
     }
 
-    public final ArrayList<CalculationResult> savedResults = new ArrayList<>();
+    private final ArrayList<CalculationResult> savedResults = new ArrayList<>();
+
+    public int getResultCount() {
+        return savedResults.size();
+    }
+
+    public void pushResult(CalculationResult result) {
+        savedResults.add(result);
+    }
+
+    public CalculationResult getMostRecentResult() {
+        return savedResults.get(savedResults.size() - 1);
+    }
+
+    public CalculationResult getResultAt(int index) {
+        return savedResults.get(index);
+    }
 
     public CalculationResult calculate(
         long a, long b,
-        char opCode,
-        boolean saveResult
+        char opCode
     ) {
         CalculationResult result = new CalculationResult();
 
@@ -131,10 +160,6 @@ public class Calculator {
                 result.errorType = ErrorType.UNSUPPORTED_OPCODE;
                 result.errorMsg = String.format("알수 없는 사칙연산 기호 \"%c\".", opCode);
                 break;
-        }
-
-        if (saveResult) {
-            savedResults.add(result);
         }
 
         return result;
