@@ -110,6 +110,10 @@ public class Calculator {
         return savedResults.get(index);
     }
 
+    public CalculationResult deleteOldestResult() {
+        return savedResults.remove(0);
+    }
+
     public CalculationResult calculate(
         long a, long b,
         char opCode

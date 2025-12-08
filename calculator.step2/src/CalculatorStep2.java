@@ -31,25 +31,74 @@ public class CalculatorStep2 {
 
         inputManager.addCommand(new InputManager.CommandCallback() {
             public String getName() {
+                return "del-list";
+            }
+
+            public void onTrigger() {
+                if (calculator.getResultCount() <= 0) {
+                    System.out.println("삭제할 기록이 없습니다.");
+                    return;
+                }
+
+                String input = inputManager.getLineFromUser("삭제할 기록 수를 입력하세요: ", false);
+                InputManager.ValidationResult<Long> val = InputManager.validateLong(input, true);
+                if (!val.isValid) {
+                    System.out.printf("%s.\n", val.rejectionReason);
+                    return;
+                }
+
+                long delCount = Math.min(val.value, calculator.getResultCount());
+                for (int i = 0; i < delCount; i++) {
+                    calculator.deleteOldestResult();
+                }
+
+                System.out.printf("기록 %d건을 삭제했습니다.\n", delCount);
+            }
+        });
+
+        inputManager.addCommand(new InputManager.CommandCallback() {
+            public String getName() {
                 return "help";
             }
 
             public void onTrigger() {
                 System.out.println("help : 도움말 출력");
                 System.out.println("list : 계산 기록 출력");
+                System.out.println("del-list : 계산 기록 삭제");
                 System.out.println("exit : 프로그램 종료");
             }
         });
 
         //noinspection InfiniteLoopStatement
         while (true) {
+            // ==============================
+            // 숫자 입력 받기
+            // ==============================
             long a;
             long b;
 
-            a = inputManager.getLongFromUser("첫 번째 양의 정수를 입력하세요: ", true);
+            while (true) {
+                String input = inputManager.getLineFromUser("첫번째 양의 정수를 입력하세요: ", true);
+                InputManager.ValidationResult<Long> val = InputManager.validateLong(input, true);
+                if (val.isValid) {
+                    a = val.value;
+                    break;
+                } else {
+                    System.out.printf("%s. 다시 입력해주세요.\n", val.rejectionReason);
+                }
+            }
             System.out.printf("첫번째 양의 정수는 %d입니다.\n", a);
 
-            b = inputManager.getLongFromUser("두 번째 양의 정수를 입력하세요: ", true);
+            while (true) {
+                String input = inputManager.getLineFromUser("두번째 양의 정수를 입력하세요: ", true);
+                InputManager.ValidationResult<Long> val = InputManager.validateLong(input, true);
+                if (val.isValid) {
+                    b = val.value;
+                    break;
+                } else {
+                    System.out.printf("%s. 다시 입력해주세요.\n", val.rejectionReason);
+                }
+            }
             System.out.printf("두번째 양의 정수는 %d입니다.\n", b);
 
             // ==============================
@@ -57,10 +106,20 @@ public class CalculatorStep2 {
             // ==============================
             char opCode;
 
-            opCode = inputManager.getOpCodeFromUser(
-                "사칙 연산 기호를 입력해세요: "
-            );
+            while (true) {
+                String input = inputManager.getLineFromUser("사칙 연산 기호를 입력해세요: ", true);
+                InputManager.ValidationResult<Character> val = InputManager.validateOp(input);
+                if (val.isValid) {
+                    opCode = val.value;
+                    break;
+                } else {
+                    System.out.printf("%s. 다시 입력해주세요.\n", val.rejectionReason);
+                }
+            }
 
+            // ==============================
+            // 계산 수행
+            // ==============================
             Calculator.CalculationResult result = calculator.calculate(a, b, opCode);
 
             calculator.pushResult(result);

@@ -26,7 +26,7 @@ class InputManager {
     private static final String SCANNER_PATTERN = "[^\n\r\u2028\u2029\u0085]*(?:\r\n|[\n\r\u2028\u2029\u0085])";
     final Scanner scanner = new Scanner(System.in);
 
-    public String getLineFromUser(String question) {
+    public String getLineFromUser(String question, boolean triggerCommand) {
         System.out.print(question);
 
         String line;
@@ -40,17 +40,21 @@ class InputManager {
 
             line = line.trim();
 
-            boolean triggeredCommand = false;
+            if (!triggerCommand) {
+                return line;
+            }
+
+            boolean foundCommand = false;
 
             for (final CommandCallback cb : callbacks) {
                 if (cb.getName().equals(line)) {
                     cb.onTrigger();
-                    triggeredCommand = true;
+                    foundCommand = true;
                     break;
                 }
             }
 
-            if (!triggeredCommand) {
+            if (!foundCommand) {
                 break;
             } else {
                 System.out.print(question);
@@ -60,80 +64,84 @@ class InputManager {
         return line;
     }
 
-    public long getLongFromUser(
-        String question,
-        boolean acceptOnlyPositive
-    ) {
-        long input;
+    public static class ValidationResult<T> {
+        public final T value;
+        public final boolean isValid;
+        public final String rejectionReason;
 
-        while (true) {
-            String line;
-
-            line = getLineFromUser(question);
-
-            line = line.trim();
-
-            if (line.isEmpty()) {
-                System.out.print("아무 입력도 하지 않으셨습니다. 다시 입력해주세요.\n");
-                continue;
-            }
-
-            // BigInteger객체 생성을 시도함으로써 user가 정수를 입력했는지 확인
-            //
-            // TODO: BigInteger지원
-            try {
-                new BigInteger(line);
-            } catch (NumberFormatException e) {
-                System.out.printf("%s는 숫자가 아닙니다. 다시 입력해주세요.\n", line);
-                continue;
-            }
-
-            // Long은
-            // -9,223,372,036,854,775,808 부터
-            // 9,223,372,036,854,775,807 까지 밖에 저장을 못함으로 체크
-            try {
-                input = Long.parseLong(line);
-            } catch (NumberFormatException e) {
-                System.out.printf("%s는 너무 큰 숫자 입니다. 다시 입력해주세요.\n", line);
-                continue;
-            }
-
-            // 양의 정수인지 확인
-            if (acceptOnlyPositive && input < 0) {
-                System.out.printf("%s는 음수 입니다. 다시 입력해주세요.\n", line);
-                continue;
-            }
-
-            break;
+        ValidationResult(T value, boolean isValid, String rejectionReason) {
+            this.value = value;
+            this.isValid = isValid;
+            this.rejectionReason = rejectionReason;
         }
-
-        return input;
     }
 
-    public char getOpCodeFromUser(
-        String question
+    public static ValidationResult<Long> validateLong(
+        String input,
+        boolean acceptOnlyPositive
     ) {
-        //noinspection UnusedAssignment
-        char opCode = 0;
+        long result;
 
-        while (true) {
-            String line = getLineFromUser(question);
-
-            if (line.isEmpty()) {
-                System.out.print("기호 를 입력 안하셨습니다. 다시 입력해주세요\n");
-                continue;
-            }
-
-            opCode = line.charAt(0);
-
-            if (!Calculator.isOpSupported(opCode)) {
-                System.out.printf("알수 없는 사칙연산 기호 \"%c\". 다시 입력해주세요.\n", opCode);
-                continue;
-            }
-
-            break;
+        if (input.isEmpty()) {
+            return new ValidationResult<>(
+                0L, false, "아무 입력도 하지 않으셨습니다"
+            );
         }
 
-        return opCode;
+        // BigInteger객체 생성을 시도함으로써 user가 정수를 입력했는지 확인
+        //
+        // TODO: BigInteger지원
+        try {
+            new BigInteger(input);
+        } catch (NumberFormatException e) {
+            return new ValidationResult<>(
+                0L, false, String.format("%s는 숫자가 아닙니다", input)
+            );
+        }
+
+        // Long은
+        // -9,223,372,036,854,775,808 부터
+        // 9,223,372,036,854,775,807 까지 밖에 저장을 못함으로 체크
+        try {
+            result = Long.parseLong(input);
+        } catch (NumberFormatException e) {
+            return new ValidationResult<>(
+                0L, false, String.format("%s는 너무 큰 숫자 입니다", input)
+            );
+        }
+
+        // 양의 정수인지 확인
+        if (acceptOnlyPositive && result < 0) {
+            return new ValidationResult<>(
+                0L, false, String.format("%s는 음수 입니다", input)
+            );
+        }
+
+        return new ValidationResult<>(
+            result, true, ""
+        );
+    }
+
+    public static ValidationResult<Character> validateOp(
+        String input
+    ) {
+
+        if (input.isEmpty()) {
+            return new ValidationResult<>(
+                '\0', false, "기호 를 입력 안하셨습니다"
+            );
+        }
+
+        char c = input.charAt(0);
+
+        if (!Calculator.isOpSupported(c)) {
+            return new ValidationResult<>(
+                '\0', false, String.format("알수 없는 사칙연산 기호 \"%c\"", c)
+            );
+        }
+
+        return new ValidationResult<>(
+            c, true, ""
+        );
     }
 }
