@@ -29,6 +29,7 @@ public class Calculator {
 
     // 물론 final이 큰 의미는 없습니다.
     // 하지만 있으면 다른 사람들이 덜 건들지 않을까요? :)
+    @SuppressWarnings("unused")
     public static final char[] ALL_OPS = {
         OP_NONE,
         OP_PLUS,
@@ -53,7 +54,7 @@ public class Calculator {
         return false;
     }
 
-    public ArrayList<CalculationResult> savedResults = new ArrayList<>();
+    public final ArrayList<CalculationResult> savedResults = new ArrayList<>();
 
     public CalculationResult calculate(
         long a, long b,

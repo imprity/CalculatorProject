@@ -2,7 +2,7 @@ import java.math.BigInteger;
 import java.util.Scanner;
 
 public class CalculatorStep2 {
-    public static Calculator calculator = new Calculator();
+    public static final Calculator calculator = new Calculator();
 
     public static void main(String[] args) {
         //noinspection InfiniteLoopStatement
