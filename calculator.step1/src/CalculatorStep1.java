@@ -5,9 +5,10 @@ public class CalculatorStep1 {
     public static void main(String[] args) {
         char[] validOpCodes = new char[]{'+', '-', '*', '/'};
 
+        //noinspection InfiniteLoopStatement
         while (true) {
-            long a = 0;
-            long b = 0;
+            long a;
+            long b;
 
             a = getLongFromUser("첫 번째 양의 정수를 입력하세요: ", true);
             System.out.printf("첫번째 양의 정수는 %d입니다.\n", a);
@@ -18,7 +19,7 @@ public class CalculatorStep1 {
             // ==============================
             // 사칙연산 기호 입력 받기
             // ==============================
-            char opCode = 0;
+            char opCode;
 
             opCode = getOpCodeFromUser(
                 validOpCodes,
@@ -36,7 +37,7 @@ public class CalculatorStep1 {
                     try {
                         result = Math.addExact(a, b);
                     } catch (ArithmeticException e) {
-                        System.out.printf("덧셈중 오버플로우 발생, 오버플로우 값: %d.\n", a+b);
+                        System.out.printf("덧셈중 오버플로우 발생, 오버플로우 값: %d.\n", a + b);
                         calculationFailed = true;
                     }
                     break;
@@ -44,7 +45,7 @@ public class CalculatorStep1 {
                     try {
                         result = Math.subtractExact(a, b);
                     } catch (ArithmeticException e) {
-                        System.out.printf("뺄셈중 오버플로우 발생, 오버플로우 값: %d.\n", a-b);
+                        System.out.printf("뺄셈중 오버플로우 발생, 오버플로우 값: %d.\n", a - b);
                         calculationFailed = true;
                     }
                     break;
@@ -52,7 +53,7 @@ public class CalculatorStep1 {
                     try {
                         result = Math.multiplyExact(a, b);
                     } catch (ArithmeticException e) {
-                        System.out.printf("곱셈중 오버플로우 발생, 오버플로우 값: %d.\n", a*b);
+                        System.out.printf("곱셈중 오버플로우 발생, 오버플로우 값: %d.\n", a * b);
                         calculationFailed = true;
                     }
                     break;
@@ -60,7 +61,7 @@ public class CalculatorStep1 {
                     if (b == 0) {
                         System.out.println("나눗셈 연산에서 분모(두번째 정수)에 0이 입력될 수 없습니다.");
                         calculationFailed = true;
-                    }else {
+                    } else {
                         result = a / b;
                     }
                     break;
@@ -88,14 +89,14 @@ public class CalculatorStep1 {
     // 예를 들어 scanner의 버퍼에 '안녕\r'이 들어있을경우 전자의 경우, scanner가 '이정도면 됬지뭐' 하고 일찍 matching을 해버립니다.
     // 하지만 후자의 경우 scanner의 버퍼에 '안녕\r'이 들어있을경우, '잠깐! \n이 추가 되면 matching이 달라질 수도 있어! 입력 더줘!' 하고 잘 기다려 줍니다.
     private static final String SCANNER_PATTERN = "[^\n\r\u2028\u2029\u0085]*(?:\r\n|[\n\r\u2028\u2029\u0085])";
-    static Scanner scanner = new Scanner(System.in);
+    static final Scanner scanner = new Scanner(System.in);
 
     public static String getLineFromUser() {
         String line;
 
         line = scanner.findWithinHorizon(SCANNER_PATTERN, 0);
 
-        if (line ==  null) {
+        if (line == null) {
             System.exit(0); // 유저가 인풋을 누르는 것을 종료하였습니다.
         }
 
@@ -114,8 +115,7 @@ public class CalculatorStep1 {
     ) {
         System.out.print(question);
 
-        //noinspection UnusedAssignment
-        long input = 0;
+        long input;
 
         while (true) {
             String line;
@@ -171,6 +171,7 @@ public class CalculatorStep1 {
     ) {
         System.out.print(question);
 
+        //noinspection UnusedAssignment
         char opCode = 0;
 
         while (true) {
@@ -201,7 +202,7 @@ public class CalculatorStep1 {
 
             break;
         }
-        
+
         return opCode;
     }
 }
