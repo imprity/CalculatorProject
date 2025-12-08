@@ -5,8 +5,6 @@ public class CalculatorStep2 {
     public static Calculator calculator = new Calculator();
 
     public static void main(String[] args) {
-        char[] validOpCodes = new char[]{'+', '-', '*', '/'};
-
         //noinspection InfiniteLoopStatement
         while (true) {
             long a;
@@ -24,7 +22,6 @@ public class CalculatorStep2 {
             char opCode;
 
             opCode = getOpCodeFromUser(
-                validOpCodes,
                 "사칙 연산 기호를 입력해세요: "
             );
 
@@ -126,7 +123,6 @@ public class CalculatorStep2 {
     }
 
     public static char getOpCodeFromUser(
-        char[] validOpCodes,
         String question
     ) {
         System.out.print(question);
@@ -145,16 +141,7 @@ public class CalculatorStep2 {
 
             opCode = line.charAt(0);
 
-            boolean isValidOpCode = false;
-
-            for (final char c : validOpCodes) {
-                if (c == opCode) {
-                    isValidOpCode = true;
-                    break;
-                }
-            }
-
-            if (!isValidOpCode) {
+            if (!Calculator.isOpSupported(opCode)) {
                 System.out.printf("알수 없는 사칙연산 기호 \"%c\". 다시 입력해주세요.\n", opCode);
                 System.out.print(question);
                 continue;
