@@ -1,3 +1,5 @@
+import java.math.BigDecimal;
+
 public class CalculatorStep3 {
     private static final Calculator calculator = new Calculator();
     private static final InputManager inputManager = new InputManager();
@@ -74,12 +76,12 @@ public class CalculatorStep3 {
             // ==============================
             // 숫자 입력 받기
             // ==============================
-            long a;
-            long b;
+            BigDecimal a;
+            BigDecimal b;
 
             while (true) {
-                String input = inputManager.getLineFromUser("첫번째 양의 정수를 입력하세요: ", true);
-                InputManager.ValidationResult<Long> val = InputManager.validateLong(input, true);
+                String input = inputManager.getLineFromUser("첫번째 숫자를 입력하세요: ", true);
+                InputManager.ValidationResult<BigDecimal> val = InputManager.validateBigDecimal(input, true);
                 if (val.isValid) {
                     a = val.value;
                     break;
@@ -87,11 +89,11 @@ public class CalculatorStep3 {
                     System.out.printf("%s. 다시 입력해주세요.\n", val.rejectionReason);
                 }
             }
-            System.out.printf("첫번째 양의 정수는 %d입니다.\n", a);
+            System.out.printf("첫번째 숫자는 %s입니다.\n", a);
 
             while (true) {
-                String input = inputManager.getLineFromUser("두번째 양의 정수를 입력하세요: ", true);
-                InputManager.ValidationResult<Long> val = InputManager.validateLong(input, true);
+                String input = inputManager.getLineFromUser("두번째 숫자를 입력하세요: ", true);
+                InputManager.ValidationResult<BigDecimal> val = InputManager.validateBigDecimal(input, true);
                 if (val.isValid) {
                     b = val.value;
                     break;
@@ -99,7 +101,7 @@ public class CalculatorStep3 {
                     System.out.printf("%s. 다시 입력해주세요.\n", val.rejectionReason);
                 }
             }
-            System.out.printf("두번째 양의 정수는 %d입니다.\n", b);
+            System.out.printf("두번째 숫자는 %s입니다.\n", b);
 
             // ==============================
             // 사칙연산 기호 입력 받기
@@ -120,7 +122,7 @@ public class CalculatorStep3 {
             // ==============================
             // 계산 수행
             // ==============================
-            Calculator.CalculationResult result = calculator.calculate(a, b, opCode);
+            Calculator.CalculationResult<?, ?> result = calculator.calculate(a, b, opCode);
 
             calculator.pushResult(result);
 

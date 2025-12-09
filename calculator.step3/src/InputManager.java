@@ -1,5 +1,7 @@
 import java.util.ArrayList;
 import java.math.BigInteger;
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.Scanner;
 
 class InputManager {
@@ -114,6 +116,31 @@ class InputManager {
         if (acceptOnlyPositive && result < 0) {
             return new ValidationResult<>(
                 0L, false, String.format("%s는 음수 입니다", input)
+            );
+        }
+
+        return new ValidationResult<>(
+            result, true, ""
+        );
+    }
+
+    public static ValidationResult<BigDecimal> validateBigDecimal(
+        String input,
+        boolean acceptOnlyPositive
+    ) {
+        BigDecimal result;
+
+        if (input.isEmpty()) {
+            return new ValidationResult<>(
+                BigDecimal.ZERO, false, "아무 입력도 하지 않으셨습니다"
+            );
+        }
+
+        try {
+            result = new BigDecimal(input, MathContext.DECIMAL128);
+        } catch (NumberFormatException e) {
+            return new ValidationResult<>(
+                BigDecimal.ZERO, false, String.format("%s는 숫자가 아닙니다", input)
             );
         }
 

@@ -1,4 +1,6 @@
 import java.util.ArrayList;
+import java.math.BigDecimal;
+import java.math.MathContext;
 
 public class Calculator {
     public enum OpCode {
@@ -27,7 +29,7 @@ public class Calculator {
                 return op;
             }
         }
-        
+
         return OpCode.NONE;
     }
 
@@ -37,28 +39,29 @@ public class Calculator {
 
     public enum ErrorType {
         NONE(),
+        FAILED_TO_PARSE_NUMBER(),
         OVERFLOW(),
         UNSUPPORTED_OPCODE(),
         DIVIDE_BY_ZERO()
     }
 
-    public static class CalculationResult {
-        private long a;
-        private long b;
+    public static class CalculationResult<NA extends Number, NB extends Number> {
+        private NA a;
+        private NB b;
 
         private OpCode opCode;
 
-        private long result;
+        private BigDecimal result = BigDecimal.ZERO;
 
         private ErrorType errorType;
 
         private String errorMsg;
 
-        public long getA() {
+        public NA getA() {
             return a;
         }
 
-        public long getB() {
+        public NB getB() {
             return b;
         }
 
@@ -66,7 +69,7 @@ public class Calculator {
             return opCode;
         }
 
-        public long getResult() {
+        public BigDecimal getResult() {
             return result;
         }
 
@@ -87,39 +90,40 @@ public class Calculator {
             }
 
             return String.format(
-                "%d %s %d = %d%s",
+                "%s %s %s = %s%s",
                 a, opCode, b, result, errorName
             );
         }
     }
 
-    private final ArrayList<CalculationResult> savedResults = new ArrayList<>();
+    private final ArrayList<CalculationResult<?, ?>> savedResults = new ArrayList<>();
 
     public int getResultCount() {
         return savedResults.size();
     }
 
-    public void pushResult(CalculationResult result) {
+    public void pushResult(CalculationResult<?, ?> result) {
         savedResults.add(result);
     }
 
-    public CalculationResult getMostRecentResult() {
+    public CalculationResult<?, ?> getMostRecentResult() {
         return savedResults.get(savedResults.size() - 1);
     }
 
-    public CalculationResult getResultAt(int index) {
+    public CalculationResult<?, ?> getResultAt(int index) {
         return savedResults.get(index);
     }
 
-    public CalculationResult deleteOldestResult() {
+    @SuppressWarnings("UnusedReturnValue")
+    public CalculationResult<?, ?> deleteOldestResult() {
         return savedResults.remove(0);
     }
 
-    public CalculationResult calculate(
-        long a, long b,
+    public <NA extends Number, NB extends Number> CalculationResult<NA, NB> calculate(
+        NA a, NB b,
         OpCode opCode
     ) {
-        CalculationResult result = new CalculationResult();
+        CalculationResult<NA, NB> result = new CalculationResult<>();
 
         result.errorType = ErrorType.NONE;
 
@@ -128,37 +132,49 @@ public class Calculator {
 
         result.opCode = opCode;
 
+        BigDecimal aBD;
+        BigDecimal bBD;
+
+        if (a instanceof BigDecimal) {
+            aBD = (BigDecimal) a;
+        } else {
+            try {
+                aBD = new BigDecimal(a.toString(), MathContext.DECIMAL128);
+            } catch (NumberFormatException | ArithmeticException e) {
+                result.errorType = ErrorType.FAILED_TO_PARSE_NUMBER;
+                result.errorMsg = String.format("a %s를 숫자로 읽는데 실패 했습니다.", a);
+                return result;
+            }
+        }
+
+        if (b instanceof BigDecimal) {
+            bBD = (BigDecimal) b;
+        } else {
+            try {
+                bBD = new BigDecimal(b.toString(), MathContext.DECIMAL128);
+            } catch (NumberFormatException | ArithmeticException e) {
+                result.errorType = ErrorType.FAILED_TO_PARSE_NUMBER;
+                result.errorMsg = String.format("b %s를 숫자로 읽는데 실패 했습니다.", b);
+                return result;
+            }
+        }
+
         switch (opCode) {
             case PLUS:
-                try {
-                    result.result = Math.addExact(a, b);
-                } catch (ArithmeticException e) {
-                    result.errorType = ErrorType.OVERFLOW;
-                    result.errorMsg = String.format("덧셈중 오버플로우 발생, 오버플로우 값: %d.", a + b);
-                }
+                result.result = aBD.add(bBD, MathContext.DECIMAL128);
                 break;
             case MINUS:
-                try {
-                    result.result = Math.subtractExact(a, b);
-                } catch (ArithmeticException e) {
-                    result.errorType = ErrorType.OVERFLOW;
-                    result.errorMsg = String.format("뺄셈중 오버플로우 발생, 오버플로우 값: %d.", a - b);
-                }
+                result.result = aBD.subtract(bBD, MathContext.DECIMAL128);
                 break;
             case MULTIPLY:
-                try {
-                    result.result = Math.multiplyExact(a, b);
-                } catch (ArithmeticException e) {
-                    result.errorType = ErrorType.OVERFLOW;
-                    result.errorMsg = String.format("곱셈중 오버플로우 발생, 오버플로우 값: %d.", a * b);
-                }
+                result.result = aBD.multiply(bBD, MathContext.DECIMAL128);
                 break;
             case DIVIDE:
-                if (b == 0) {
+                try {
+                    result.result = aBD.divide(bBD, MathContext.DECIMAL128);
+                } catch (ArithmeticException e) {
                     result.errorType = ErrorType.DIVIDE_BY_ZERO;
                     result.errorMsg = "나눗셈 연산에서 분모(두번째 정수)에 0이 입력될 수 없습니다.";
-                } else {
-                    result.result = a / b;
                 }
                 break;
             default:
