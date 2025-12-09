@@ -125,8 +125,7 @@ class InputManager {
     }
 
     public static ValidationResult<BigDecimal> validateBigDecimal(
-        String input,
-        boolean acceptOnlyPositive
+        String input
     ) {
         BigDecimal result;
 

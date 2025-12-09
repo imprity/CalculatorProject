@@ -81,7 +81,7 @@ public class CalculatorStep3 {
 
             while (true) {
                 String input = inputManager.getLineFromUser("첫번째 숫자를 입력하세요: ", true);
-                InputManager.ValidationResult<BigDecimal> val = InputManager.validateBigDecimal(input, true);
+                InputManager.ValidationResult<BigDecimal> val = InputManager.validateBigDecimal(input);
                 if (val.isValid) {
                     a = val.value;
                     break;
@@ -93,7 +93,7 @@ public class CalculatorStep3 {
 
             while (true) {
                 String input = inputManager.getLineFromUser("두번째 숫자를 입력하세요: ", true);
-                InputManager.ValidationResult<BigDecimal> val = InputManager.validateBigDecimal(input, true);
+                InputManager.ValidationResult<BigDecimal> val = InputManager.validateBigDecimal(input);
                 if (val.isValid) {
                     b = val.value;
                     break;
