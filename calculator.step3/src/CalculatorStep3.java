@@ -104,11 +104,11 @@ public class CalculatorStep3 {
             // ==============================
             // 사칙연산 기호 입력 받기
             // ==============================
-            char opCode;
+            Calculator.OpCode opCode;
 
             while (true) {
                 String input = inputManager.getLineFromUser("사칙 연산 기호를 입력해세요: ", true);
-                InputManager.ValidationResult<Character> val = InputManager.validateOp(input);
+                InputManager.ValidationResult<Calculator.OpCode> val = InputManager.validateOp(input);
                 if (val.isValid) {
                     opCode = val.value;
                     break;

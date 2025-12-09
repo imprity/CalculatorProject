@@ -122,26 +122,28 @@ class InputManager {
         );
     }
 
-    public static ValidationResult<Character> validateOp(
+    public static ValidationResult<Calculator.OpCode> validateOp(
         String input
     ) {
 
         if (input.isEmpty()) {
             return new ValidationResult<>(
-                '\0', false, "기호 를 입력 안하셨습니다"
+                Calculator.OpCode.NONE, false, "기호 를 입력 안하셨습니다"
             );
         }
 
         char c = input.charAt(0);
 
-        if (!Calculator.isOpSupported(c)) {
+        Calculator.OpCode op = Calculator.charToOpCode(c);
+
+        if (!Calculator.isOpSupported(op)) {
             return new ValidationResult<>(
-                '\0', false, String.format("알수 없는 사칙연산 기호 \"%c\"", c)
+                Calculator.OpCode.NONE, false, String.format("알수 없는 사칙연산 기호 \"%c\"", c)
             );
         }
 
         return new ValidationResult<>(
-            c, true, ""
+            op, true, ""
         );
     }
 }

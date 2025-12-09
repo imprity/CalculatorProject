@@ -1,6 +1,40 @@
 import java.util.ArrayList;
 
 public class Calculator {
+    public enum OpCode {
+        NONE('\0'),
+        PLUS('+'),
+        MINUS('-'),
+        DIVIDE('/'),
+        MULTIPLY('*');
+
+        final public char opChar;
+
+        OpCode(char opChar) {
+            this.opChar = opChar;
+        }
+
+        @Override
+        public String toString() {
+            // TODO : \0같은 캐릭터는 escape된 형태로 보여주기
+            return "" + this.opChar;
+        }
+    }
+
+    public static OpCode charToOpCode(char opChar) {
+        for (OpCode op : OpCode.class.getEnumConstants()) {
+            if (op.opChar == opChar) {
+                return op;
+            }
+        }
+        
+        return OpCode.NONE;
+    }
+
+    public static boolean isOpSupported(OpCode opCode) {
+        return opCode != OpCode.NONE;
+    }
+
     public enum ErrorType {
         NONE(),
         OVERFLOW(),
@@ -12,7 +46,7 @@ public class Calculator {
         private long a;
         private long b;
 
-        private char opCode;
+        private OpCode opCode;
 
         private long result;
 
@@ -28,7 +62,7 @@ public class Calculator {
             return b;
         }
 
-        public char getOpCode() {
+        public OpCode getOpCode() {
             return opCode;
         }
 
@@ -53,43 +87,10 @@ public class Calculator {
             }
 
             return String.format(
-                "%d %c %d = %d%s",
+                "%d %s %d = %d%s",
                 a, opCode, b, result, errorName
             );
         }
-    }
-
-    public static final char OP_NONE = '\0';
-    public static final char OP_PLUS = '+';
-    public static final char OP_MINUS = '-';
-    public static final char OP_DIVIDE = '/';
-    public static final char OP_MULTIPLY = '*';
-
-    // 물론 final이 큰 의미는 없습니다.
-    // 하지만 있으면 다른 사람들이 덜 건들지 않을까요? :)
-    @SuppressWarnings("unused")
-    public static final char[] ALL_OPS = {
-        OP_NONE,
-        OP_PLUS,
-        OP_MINUS,
-        OP_DIVIDE,
-        OP_MULTIPLY
-    };
-
-    public static final char[] SUPPORTED_OPS = {
-        OP_PLUS,
-        OP_MINUS,
-        OP_DIVIDE,
-        OP_MULTIPLY
-    };
-
-    public static boolean isOpSupported(char opChar) {
-        for (final char c : SUPPORTED_OPS) {
-            if (c == opChar) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private final ArrayList<CalculationResult> savedResults = new ArrayList<>();
@@ -116,7 +117,7 @@ public class Calculator {
 
     public CalculationResult calculate(
         long a, long b,
-        char opCode
+        OpCode opCode
     ) {
         CalculationResult result = new CalculationResult();
 
@@ -128,7 +129,7 @@ public class Calculator {
         result.opCode = opCode;
 
         switch (opCode) {
-            case OP_PLUS:
+            case PLUS:
                 try {
                     result.result = Math.addExact(a, b);
                 } catch (ArithmeticException e) {
@@ -136,7 +137,7 @@ public class Calculator {
                     result.errorMsg = String.format("덧셈중 오버플로우 발생, 오버플로우 값: %d.", a + b);
                 }
                 break;
-            case OP_MINUS:
+            case MINUS:
                 try {
                     result.result = Math.subtractExact(a, b);
                 } catch (ArithmeticException e) {
@@ -144,7 +145,7 @@ public class Calculator {
                     result.errorMsg = String.format("뺄셈중 오버플로우 발생, 오버플로우 값: %d.", a - b);
                 }
                 break;
-            case OP_MULTIPLY:
+            case MULTIPLY:
                 try {
                     result.result = Math.multiplyExact(a, b);
                 } catch (ArithmeticException e) {
@@ -152,7 +153,7 @@ public class Calculator {
                     result.errorMsg = String.format("곱셈중 오버플로우 발생, 오버플로우 값: %d.", a * b);
                 }
                 break;
-            case OP_DIVIDE:
+            case DIVIDE:
                 if (b == 0) {
                     result.errorType = ErrorType.DIVIDE_BY_ZERO;
                     result.errorMsg = "나눗셈 연산에서 분모(두번째 정수)에 0이 입력될 수 없습니다.";
@@ -162,7 +163,7 @@ public class Calculator {
                 break;
             default:
                 result.errorType = ErrorType.UNSUPPORTED_OPCODE;
-                result.errorMsg = String.format("알수 없는 사칙연산 기호 \"%c\".", opCode);
+                result.errorMsg = String.format("알수 없는 사칙연산 기호 \"%s\".", opCode);
                 break;
         }
 
