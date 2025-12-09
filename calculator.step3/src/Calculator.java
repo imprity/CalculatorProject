@@ -89,9 +89,24 @@ public class Calculator {
                 errorName = " " + errorType.name();
             }
 
+            String aStr;
+            String bStr;
+
+            if (a instanceof BigDecimal) {
+                aStr = Util.formatBigDecimal((BigDecimal) a);
+            } else {
+                aStr = a.toString();
+            }
+
+            if (b instanceof BigDecimal) {
+                bStr = Util.formatBigDecimal((BigDecimal) b);
+            } else {
+                bStr = b.toString();
+            }
+
             return String.format(
                 "%s %s %s = %s%s",
-                a, opCode, b, result, errorName
+                aStr, opCode, bStr, Util.formatBigDecimal(result), errorName
             );
         }
     }

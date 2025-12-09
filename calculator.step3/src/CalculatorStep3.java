@@ -89,7 +89,7 @@ public class CalculatorStep3 {
                     System.out.printf("%s. 다시 입력해주세요.\n", val.rejectionReason);
                 }
             }
-            System.out.printf("첫번째 숫자는 %s입니다.\n", a);
+            System.out.printf("첫번째 숫자는 %s입니다.\n", Util.formatBigDecimal(a));
 
             while (true) {
                 String input = inputManager.getLineFromUser("두번째 숫자를 입력하세요: ", true);
@@ -101,7 +101,7 @@ public class CalculatorStep3 {
                     System.out.printf("%s. 다시 입력해주세요.\n", val.rejectionReason);
                 }
             }
-            System.out.printf("두번째 숫자는 %s입니다.\n", b);
+            System.out.printf("두번째 숫자는 %s입니다.\n", Util.formatBigDecimal(b));
 
             // ==============================
             // 사칙연산 기호 입력 받기
@@ -127,7 +127,7 @@ public class CalculatorStep3 {
             calculator.pushResult(result);
 
             if (result.getErrorType() == Calculator.ErrorType.NONE) {
-                System.out.println("결과: " + result.getResult());
+                System.out.println("결과: " + Util.formatBigDecimal(result.getResult()));
             } else {
                 System.out.println(result.getErrorMsg());
             }
