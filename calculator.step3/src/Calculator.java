@@ -1,6 +1,9 @@
 import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.util.function.Predicate;
 
 public class Calculator {
     public enum OpCode {
@@ -132,6 +135,10 @@ public class Calculator {
     @SuppressWarnings("UnusedReturnValue")
     public CalculationResult<?, ?> deleteOldestResult() {
         return savedResults.remove(0);
+    }
+
+    public List<CalculationResult<?, ?>> filter(Predicate<CalculationResult<?, ?>> p) {
+        return savedResults.stream().filter(p).collect(Collectors.toList());
     }
 
     public <NA extends Number, NB extends Number> CalculationResult<NA, NB> calculate(
