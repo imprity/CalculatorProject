@@ -116,19 +116,19 @@ public class CalculatorStep3 {
             }
 
             public void onTrigger() {
-                System.out.println("");
+                System.out.println();
                 System.out.println("help : 도움말 출력");
-                System.out.println("");
+                System.out.println();
                 System.out.println("list : 계산 기록 출력");
-                System.out.println("");
+                System.out.println();
                 for (FilterCommand fc : filterCommands) {
                     System.out.println(fc.helpMsg);
                 }
-                System.out.println("");
+                System.out.println();
                 System.out.println("del-list : 계산 기록 삭제");
-                System.out.println("");
+                System.out.println();
                 System.out.println("exit : 프로그램 종료");
-                System.out.println("");
+                System.out.println();
             }
         });
     }
