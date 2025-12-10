@@ -26,7 +26,7 @@ class InputManager {
     // 예를 들어 scanner의 버퍼에 '안녕\r'이 들어있을경우 전자의 경우, scanner가 '이정도면 됬지뭐' 하고 일찍 matching을 해버립니다.
     // 하지만 후자의 경우 scanner의 버퍼에 '안녕\r'이 들어있을경우, '잠깐! \n이 추가 되면 matching이 달라질 수도 있어! 입력 더줘!' 하고 잘 기다려 줍니다.
     private static final String SCANNER_PATTERN = "[^\n\r\u2028\u2029\u0085]*(?:\r\n|[\n\r\u2028\u2029\u0085])";
-    final Scanner scanner = new Scanner(System.in);
+    final private Scanner scanner = new Scanner(System.in);
 
     public String getLineFromUser(String question, boolean triggerCommand) {
         System.out.print(question);
@@ -64,6 +64,10 @@ class InputManager {
         }
 
         return line;
+    }
+
+    public void close() {
+        scanner.close();
     }
 
     public static class ValidationResult<T> {

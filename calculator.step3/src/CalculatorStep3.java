@@ -20,6 +20,7 @@ public class CalculatorStep3 {
             }
 
             public void onTrigger() {
+                inputManager.close();
                 System.exit(0);
             }
         });
