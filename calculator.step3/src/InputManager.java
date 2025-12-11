@@ -37,6 +37,7 @@ class InputManager {
             line = scanner.findWithinHorizon(SCANNER_PATTERN, 0);
 
             if (line == null) {
+                scanner.close();
                 System.exit(0); // 유저가 인풋을 누르는 것을 종료하였습니다.
             }
 
